@@ -8,10 +8,26 @@ class TheaterService {
 
     private val hiddenSeats = mutableListOf<Seat>()
 
+    //Innan JPA
+//    init {
+//        for (row in 'A'..'O') {
+//            for (num in 1..36) {
+//                hiddenSeats.add(Seat(row, num, getPrice(row, num), getDescription(row, num)))
+//            }
+//        }
+//    }
+
     init {
         for (row in 'A'..'O') {
             for (num in 1..36) {
-                hiddenSeats.add(Seat(row, num, getPrice(row, num), getDescription(row, num)))
+                hiddenSeats.add(
+                    Seat(
+                        seatRow = row,
+                        num = num,
+                        price = getPrice(row, num),
+                        description = getDescription(row, num)
+                    )
+                )
             }
         }
     }
@@ -39,6 +55,6 @@ class TheaterService {
     }
 
     fun find(num: Int, row: Char): Seat? {
-        return hiddenSeats.find { it.num == num && it.row == row }
+        return hiddenSeats.find { it.num == num && it.seatRow == row }
     }
 }
