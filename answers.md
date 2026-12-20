@@ -36,13 +36,13 @@ Exempel:
 
 class Seat(
 
-&#x20;   val row: Char,
+   val row: Char,
 
-&#x20;   val num: Int,
+   val num: Int,
 
-&#x20;   val price: Double,
+   val price: Double,
 
-&#x20;   val description: String
+   val description: String
 
 )
 
@@ -70,9 +70,9 @@ Exempel:
 
 class MainController(
 
-&#x20;   private val theaterService: TheaterService,
+   private val theaterService: TheaterService,
 
-&#x20;   private val bookingService: BookingService
+   private val bookingService: BookingService
 
 )
 
@@ -100,9 +100,9 @@ b.
 
 fun find(num: Int, row: Char): Seat? {
 
-&#x20;       return hiddenSeats.find { it.num == num \&\& it.seatRow == row }
+       return hiddenSeats.find { it.num == num \&\& it.seatRow == row }
 
-&#x20;   }
+}
 
 ``` 
 
@@ -120,11 +120,11 @@ val seat = theaterService.find(bean.selectedSeatNum, bean.selectedSeatRow)
 
 bean.result = if (seat != null) {
 
-&#x20;   "Seat ${seat.seatRow}${seat.num} is available (${seat.description}, $${seat.price})"
+   "Seat ${seat.seatRow}${seat.num} is available (${seat.description}, $${seat.price})"
 
 } else {
 
-&#x20;   "Seat ${bean.selectedSeatRow}${bean.selectedSeatNum} does not exist"
+   "Seat ${bean.selectedSeatRow}${bean.selectedSeatNum} does not exist"
 
 }
 
