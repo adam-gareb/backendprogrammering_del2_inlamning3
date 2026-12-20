@@ -6,13 +6,13 @@ import se.yrgo.theater.domain.Seat
 @Service
 class TheaterService {
 
-    private val hiddenSeats = mutableListOf<Seat>()
+    private val seatList = mutableListOf<Seat>()
 
     //Innan JPA
 //    init {
 //        for (row in 'A'..'O') {
 //            for (num in 1..36) {
-//                hiddenSeats.add(Seat(row, num, getPrice(row, num), getDescription(row, num)))
+//                createSeats.add(Seat(row, num, getPrice(row, num), getDescription(row, num)))
 //            }
 //        }
 //    }
@@ -20,10 +20,10 @@ class TheaterService {
     init {
         for (row in 'A'..'O') {
             for (num in 1..36) {
-                hiddenSeats.add(
+                seatList.add(
                     Seat(
                         seatRow = row,
-                        num = num,
+                        seatNum = num,
                         price = getPrice(row, num),
                         description = getDescription(row, num)
                     )
@@ -33,7 +33,7 @@ class TheaterService {
     }
 
     val seats: List<Seat>
-        get() = hiddenSeats.toList()
+        get() = seatList.toList()
 
     private fun getPrice(row: Char, num: Int): Double {
         return when {
@@ -55,6 +55,6 @@ class TheaterService {
     }
 
     fun find(num: Int, row: Char): Seat? {
-        return hiddenSeats.find { it.num == num && it.seatRow == row }
+        return seatList.find { it.seatNum == num && it.seatRow == row }
     }
 }

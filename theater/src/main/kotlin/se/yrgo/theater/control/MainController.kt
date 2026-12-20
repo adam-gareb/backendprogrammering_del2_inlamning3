@@ -58,9 +58,9 @@ class MainController(
             seat == null ->
                 "Seat ${bean.selectedSeatRow}${bean.selectedSeatNum} does not exist"
             bookingService.isSeatFree(seat) ->
-                "Seat ${seat.seatRow}${seat.num} is available (${seat.description}, $${seat.price})"
+                "Seat ${seat.seatRow}${seat.seatNum} is available (${seat.description}, $${seat.price})"
             else ->
-                "Seat ${seat.seatRow}${seat.num} is booked"
+                "Seat ${seat.seatRow}${seat.seatNum} is booked"
         }
 
         model.addAttribute("bean", bean)

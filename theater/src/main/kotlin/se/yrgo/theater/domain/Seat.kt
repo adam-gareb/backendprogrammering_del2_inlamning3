@@ -10,7 +10,7 @@ class Seat(
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     val id: Long? = null,
     val seatRow: Char,
-    val num: Int,
+    val seatNum: Int,
     val price: Double,
     val description: String
 ) {

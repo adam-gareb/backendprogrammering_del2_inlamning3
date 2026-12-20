@@ -32,6 +32,8 @@ Exempel:
 
 
 
+```
+
 class Seat(
 
 &#x20;   val row: Char,
@@ -42,7 +44,9 @@ class Seat(
 
 &#x20;   val description: String
 
-) 
+)
+
+```
 
 
 
@@ -64,6 +68,8 @@ Exempel:
 
 
 
+```
+
 class MainController(
 
 &#x20;   private val theaterService: TheaterService,
@@ -71,6 +77,8 @@ class MainController(
 &#x20;   private val bookingService: BookingService
 
 )
+
+```
 
 
 
@@ -84,5 +92,199 @@ Här i min MainController klass då deklarerar jag TheaterService och BookingSer
 
 
 
-dsjk
+a. Problemet som kan uppstå när den efterfrågade platsen inte finns är att den inte kan hantera null. Den hade då istället kastat en exception. Lägger man däremot till 'Seat?' som typ, så hade den kunnat hantera null-värden.
+
+
+
+b.
+
+```
+
+fun find(num: Int, row: Char): Seat? {
+
+&#x20;       return hiddenSeats.find { it.num == num \&\& it.seatRow == row }
+
+&#x20;   }
+
+``` 
+
+
+
+c. Det är framförallt MainControllern som påverkas, när den använder sig av 'theaterService.find()'.
+
+
+
+```
+
+val seat = theaterService.find(bean.selectedSeatNum, bean.selectedSeatRow)
+
+
+
+bean.result = if (seat != null) {
+
+&#x20;   "Seat ${seat.seatRow}${seat.num} is available (${seat.description}, $${seat.price})"
+
+} else {
+
+&#x20;   "Seat ${bean.selectedSeatRow}${bean.selectedSeatNum} does not exist"
+
+}
+
+```
+
+
+
+
+
+### **Del 2**
+
+
+
+1. **Seat och SeatRepository**
+
+
+
+Entityn Seat är det som ska representera en plats i teatern. Den har egenskap seatRow, seatNum, price och description, som då visar vilken rad och nummer platsen ligger på, vilket pris den platsen har samt en beskrivning om platsen. 
+
+Med tanke på att det är en Entity så sparas den i databasen som en tabell. Det finns också värdet id med annoteringen @id, som gör det till primärnyckeln.
+
+
+
+SeatRepository, som ärver från JpaRepository, används för att kunna kommunicera med databasen, och använder sig av metoder som saveAll() för att spara värdena av Seat och koppla det till databasen.
+
+
+
+När applikationen startas så använder Hibernate sig av informationen från Seat entiteten för att skapa eller uppdatera tabellen Seat, och när den ska hämta eller spara en sittplats använder den sig av SeatRepository.
+
+
+
+
+
+**2. Nullsäkerhet i Kotlin och JPA**
+
+
+
+```
+
+val seatRow: Char
+
+```
+
+I Kotlin så är variabler som standard non-nullable, dvs att man inte kan ange värdet null till en variabel. Ifall man deklarerar en variabel som jag visat ovan så kan man inte ange null utan att få ett kompileringsfel.
+
+
+
+```
+val seatRow: Char?
+
+```
+
+Gör man så att man istället lägger till ett frågetecken efter att ha angett typen på variabeln, så får den antingen innehålla ett Char värde, eller så kan den också innehålla null. Det är så man hanterar värden som eventuellt kan vara null.
+
+
+
+```
+
+@Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+
+val id: Long? = null
+
+```
+
+Om vi tar ett exempel med id, så är detta ett fält som bör vara nullable. Det är för att när man skapar ett Seat objekt utanför databasen så börjar vi med att Seat inte har något id alls, alltså att den är null. Det är inte förrän vi senare sparar den med hjälp av SeatRepository metoden saveAll() som hibernate och databasen till slut skapar ett unikt id, som tilldelas till Seat tabellen.
+
+
+
+
+
+**3. Skapa initial data**
+
+
+
+Funktionen createInitialData() är till för att fylla databasen med teaterns sittplatser (Seat).
+
+
+
+Information om platserna kommer från listan 'seats' i TheaterService, som hämtar från en annan lista 'seatList'.
+
+
+
+seatRepository.saveAll() ser då till att ta listan 'theaterService.seats'. När SeatRepository får listan av objekten av Seat, så ser hibernate till att översätta objekten till SQL-kommandon, som kan köras mot databasen, och spara den i en tabell.
+
+
+
+I min kod så har jag kallat en endpoint 'startPage', som ska enligt uppgiften representera endpointen 'homePage'.
+
+Vad som då händer när startPage funktionen anropas är att ett nytt CheckAvailabilityBackingBean objekt skapas. Objektet läggs till i Spring MVCs Model, och returnerar "seatBooking", vilket visar HTML sidan seatBooking.html, som då är startsidan då den är mappad till "/".
+
+
+
+
+
+**4. Hämta platser från databasen**
+
+
+
+Såhär kan en metod se ut i SeatRepository för att hämta alla platser för en viss rad:
+
+```
+
+fun findBySeatRow(seatRow: Char): List<Seat>
+
+```
+
+
+
+Så om vi då vill få alla platserna från rad A kan vi göra såhär i MainController:
+
+
+```
+val seats = seatRepository.findBySeatRow('A')
+
+```
+
+
+
+Spring Data JPA kommer tolka utifrån metodens namn för att förstå vilken databasfråga som ska skapas och köras. I funktionsexemplet ovan så använder vi oss av nyckelord såsom 'findBy' och 'SeatRow', där findBy talar om för den att vi vill hämta information från databasen, och SeatRow anger egenskapen 'seatRow' av Seat entiteten som vi vill få ut värdet av.
+
+
+
+
+
+**5. Vanlig klass eller data class?**
+
+
+
+En vanlig kotlin klass är oftast bättre för JPA eftersom Hibernate behöver kunna kontrollera objektets livscykel och hantera deras identitet. Med en vanlig klass kan kotlin och hibernate kontrollera detta fritt. 
+
+Med en data class så får klassen automatiskt funktioner genererade, som equals() och hashCode(), som inte riktigt är anpassade för JPA:s sätt att arbeta, och kan därmed skapa problem med hur entiteter identifieras ifall egenskaper eventuellt förändras. Eller metoden copy() i data class kan råka skapa flera instanser, som har samma databas ID osv. 
+
+
+
+Därför är en vanlig kotlin klass ett säkrare val för JPA entiteter.
+
+
+
+
+
+**6. Databasgenererade ID:n**
+
+
+
+@Id är vad som gör att fältet id blir till primärnyckeln. @GeneratedValue ser till så att ID:t genereras automatiskt när en ny Seat sparas i databasen.
+
+
+
+ID:t får sitt värde när den har sparats i databasen, alltså INTE när den instansieras i koden. Som exempelvis när vi kör:
+
+
+```
+
+seatRepository.save(seat)
+
+```
+
+
+
+Genom att använda Long? kan ID-fältet vara null från början och sedan få ett värde när databasen genererar ett ID.
 
