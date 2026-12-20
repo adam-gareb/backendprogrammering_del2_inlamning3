@@ -39,7 +39,7 @@ class MainController(
 //        val seat = theaterService.find(bean.selectedSeatNum, bean.selectedSeatRow)
 //
 //        bean.result = if (seat != null) {
-//            "Seat ${seat.seatRow}${seat.num} is available (${seat.description}, $${seat.price})"
+//            "Seat ${seat.seatRow}${seat.seatNum} is available (${seat.description}, $${seat.price})"
 //        } else {
 //            "Seat ${bean.selectedSeatRow}${bean.selectedSeatNum} does not exist"
 //        }

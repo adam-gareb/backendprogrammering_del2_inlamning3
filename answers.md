@@ -14,9 +14,9 @@ Thymeleaf har alltså som jobb att presentera den informationen som den har fåt
 
 Maincontroller använder sig också av TheaterService, som har en lista över vilka platser som existerar i teatern, visar information om platserna som namn, rad, pris samt en find() metod för att hitta en angiven plats. 
 
-Kollar vi på postmappingen checkAvailability så använder den sig av TheaterService. Då har checkAvailability som jobb att kolla ifall det finns en ledig plats där man har angett. Om den hittar en ledig plats så skapas ett meddelande som man kan se i seatBooking.html, som visar att platsen är tillgänglig. Om platsen inte är tillgänglig så får man istället ett meddelande om att platsen inte finns.
+Kollar vi på postmappingen checkAvailability så använder den sig av TheaterService och BookingService. Då har checkAvailability som jobb att först hitta platsen med hjälp av TheaterService funktion find(). Sedan kollar BookingService metod isSeatFree() ifall det finns en ledig plats där man har angett.
 
-BookingService är skapad med en metod för att kolla ifall en angiven plats är ledig eller inte, men än så länge används den inte i controllern.
+Om den hittar en ledig plats så skapas ett meddelande som man kan se i seatBooking.html, som visar att platsen är tillgänglig. Om platsen inte är tillgänglig så får man ett meddelande om att platsen inte finns. Och är platsen bokad så får man ett meddelande om att platsen är bokad.
 
 
 
@@ -50,9 +50,7 @@ class Seat(
 
 
 
-Här i klassen Seat så lägger jag in mina fält direkt in i klassens konstruktor. Det behövs heller inte skapas några getters, setters, equals eller toString, för detta skapar kotlin automatiskt. 
-
-Detta jämfört med java är mycket mindre kod.
+En annan fördel med Kotlin är att getters och setters hanteras automatiskt utifrån hur man deklarerar sina egenskaper. Om man använder en data class genereras även metoder som equals(), hashCode() och toString() automatiskt. Detta gör att man slipper skriva mycket av den kod som annars hade behövts i Java.
 
 
 
@@ -82,7 +80,7 @@ class MainController(
 
 
 
-Här i min MainController klass då deklarerar jag TheaterService och BookingService direkt i konstruktorn. Efter det så kan jag använda mig av theaterService och bookingService metoder för min endpoint.
+Här i min MainController klass då deklarerar jag TheaterService och BookingService direkt i konstruktorn. Efter det så kan jag använda mig av theaterService och bookingService metoder för mina endpoints.
 
 
 
@@ -150,7 +148,7 @@ Med tanke på att det är en Entity så sparas den i databasen som en tabell. De
 
 
 
-SeatRepository, som ärver från JpaRepository, används för att kunna kommunicera med databasen, och använder sig av metoder som saveAll() för att spara värdena av Seat och koppla det till databasen.
+SeatRepository, som ärver från JpaRepository, används för att kunna kommunicera med databasen, och innehåller färdiga metoder som save(), saveAll(), findAll() och deleteById(). En av de som används är saveAll(), och det är för att spara värdena av Seat och koppla det till databasen.
 
 
 
@@ -191,7 +189,7 @@ val id: Long? = null
 
 ```
 
-Om vi tar ett exempel med id, så är detta ett fält som bör vara nullable. Det är för att när man skapar ett Seat objekt utanför databasen så börjar vi med att Seat inte har något id alls, alltså att den är null. Det är inte förrän vi senare sparar den med hjälp av SeatRepository metoden saveAll() som hibernate och databasen till slut skapar ett unikt id, som tilldelas till Seat tabellen.
+Om vi tar ett exempel med id, så är detta ett fält som bör vara nullable. Det är för att när man skapar ett Seat objekt utanför databasen så börjar vi med att Seat inte har något id alls, alltså att den är null. Det är först när vi sparar objektet med hjälp av SeatRepository.save() eller saveAll() som Hibernate och databasen hanterar genereringen av ett unikt ID."
 
 
 
